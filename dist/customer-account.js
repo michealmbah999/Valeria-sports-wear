@@ -1,7 +1,7 @@
 // Public Firebase web configuration is injected from the shop's registered web app.
 import { initializeApp } from './vendor/firebase/firebase-app.js';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from './vendor/firebase/firebase-auth.js';
-const auth = getAuth(initializeApp({apiKey:"AIzaSyBAfr7yliX6DPnoua-cCqj1lIUQ5DK5Cco",authDomain:"valeria-sports-wears.firebaseapp.com",projectId:"valeria-sports-wears",storageBucket:"valeria-sports-wears.firebasestorage.app",messagingSenderId:"717777749519",appId:"1:717777749519:web:4f8aa5ac158e0d1733857a"}));
+export const auth = getAuth(initializeApp(SHOP_CONFIG.firebase));
 auth.useDeviceLanguage();
 const dialog = document.querySelector('#account-modal');
 const login = document.querySelector('#open-account');
@@ -9,6 +9,7 @@ const signup = document.querySelector('#open-signup');
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({prompt: 'select_account'});
 let mode = 'login', user = null, busy = false, status = '';
+let onSignedIn;
 
 function render() {
   login.querySelector('.account-btn-label').textContent = user ? 'My account' : 'Log in';
@@ -37,11 +38,16 @@ function render() {
   dialog.querySelector('#account-status').textContent = status;
 }
 
-function show(request) {
+function showMode(request) {
   mode = request;
   if (!busy) status = '';
   if (!dialog.open) dialog.showModal();
   render();
+}
+
+export function showAccount(request, afterSignIn) {
+  onSignedIn = afterSignIn;
+  showMode(request);
 }
 
 function errorMessage(error) {
@@ -72,6 +78,12 @@ document.querySelector('#account-action').addEventListener('click', async () => 
     const result = await operation;
     user = signingOut ? null : result.user;
     status = signingOut ? 'You’re signed out.' : 'Google sign-in complete.';
+    if (!signingOut && dialog.open && onSignedIn) {
+      const resume = onSignedIn;
+      onSignedIn = undefined;
+      dialog.close();
+      resume();
+    }
   } catch (error) {
     status = signingOut ? 'Sign-out failed. Please try again.' : errorMessage(error);
   } finally {
@@ -81,13 +93,16 @@ document.querySelector('#account-action').addEventListener('click', async () => 
   }
 });
 
-document.querySelector('#account-toggle').addEventListener('click', () => show(mode === 'signup' ? 'login' : 'signup'));
-document.querySelector("#account-contact-login").addEventListener("click", () => show("login"));
-login.addEventListener('click', () => show('login'));
-signup.addEventListener('click', () => show('signup'));
-document.querySelector('#footer-account').addEventListener('click', () => show('login'));
-document.querySelector('#account-help').addEventListener('click', () => show('signup'));
+document.querySelector('#account-toggle').addEventListener('click', () => showMode(mode === 'signup' ? 'login' : 'signup'));
+document.querySelector("#account-contact-login").addEventListener("click", () => showAccount("login"));
+login.addEventListener('click', () => showAccount('login'));
+signup.addEventListener('click', () => showAccount('signup'));
+document.querySelector('#footer-account').addEventListener('click', () => showAccount('login'));
+document.querySelector('#account-help').addEventListener('click', () => showAccount('signup'));
 dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => {
+  if (!dialog.open) onSignedIn = undefined;
+});
 dialog.addEventListener('click', event => {
   if (event.target !== dialog) return;
   const {left,right,top,bottom} = dialog.getBoundingClientRect();

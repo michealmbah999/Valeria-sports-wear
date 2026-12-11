@@ -38,3 +38,59 @@ header{position:relative;z-index:5;padding:22px 5%;border-bottom:1px solid var(-
 #account-modal #account-identity{font-weight:700;overflow-wrap:anywhere}
 #account-modal .account-local-note{margin-top:18px}
 @media(max-width:520px){.customer-entry{gap:5px}.customer-entry .account-btn{font-size:10px;padding:6px 1px}.account-signup{font-size:10px;padding:6px 8px}}
+
+#open-assistant {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  right: max(18px, env(safe-area-inset-right));
+  z-index: 8;
+  gap: 14px;
+  box-shadow: 0 4px 18px #171b1826;
+}
+#open-assistant span { color: var(--lime); }
+#assistant-modal { width: min(34rem, calc(100% - 24px)); max-height: min(42rem, calc(100dvh - 24px)); }
+#assistant-title { font: 800 32px/1 'Barlow Condensed', sans-serif; }
+.assistant-body { display: grid; gap: 14px; padding: 18px 22px 22px; }
+.assistant-body > p { line-height: 1.5; }
+#assistant-sign-in { justify-self: start; }
+#assistant-sign-in[hidden] { display: none; }
+.assistant-messages {
+  list-style: none;
+  max-height: min(39dvh, 20rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 2px 4px 2px 0;
+}
+.assistant-message {
+  padding: 10px 13px;
+  border-left: 3px solid var(--lime);
+  margin: 0 0 8px;
+  background: #eef1e5;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.assistant-message p { margin-top: 3px; white-space: pre-wrap; }
+.assistant-customer { background: #f4f4ee; border-left-color: #a4af99; }
+#assistant-form:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 8px 10px; align-items: end; }
+#assistant-form label { grid-column: 1 / -1; font-weight: 700; }
+#assistant-question {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-height: 140px;
+  padding: 10px;
+  resize: vertical;
+  font: inherit;
+  border: 1px solid #8a9484;
+  border-radius: 3px;
+  background: #fff;
+  color: var(--black);
+}
+#assistant-question:focus-visible { outline: 3px solid #8ba82a; outline-offset: 2px; }
+#assistant-form button { gap: 10px; }
+#assistant-form button:disabled { opacity: .6; cursor: wait; }
+#assistant-status:empty { display: none; }
+@media (max-width: 480px) {
+  .assistant-body { padding-inline: 15px; }
+  #assistant-form button { padding-inline: 12px; }
+}
