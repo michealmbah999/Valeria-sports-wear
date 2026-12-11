@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: valeria-sports-wears
+    runtime: node
+    plan: free
+    buildCommand: npx --yes pnpm@11.25.0 install --frozen-lockfile
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: HOST
+        value: "0.0.0.0"
+      - key: DEEPSEEK_API_KEY
+        sync: false

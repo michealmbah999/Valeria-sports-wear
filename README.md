@@ -1,6 +1,25 @@
 # Valeria Sports Wears — The Football Edit
 
-A responsive football catalogue built with HTML, CSS and JavaScript. No dependencies or build step are required; serve the `dist/` folder.
+A responsive football catalogue built with HTML, CSS and JavaScript. The catalogue can be served from `dist/`. Ask Valeria runs on the Node.js backend.
+
+## Ask Valeria
+
+Run these commands from the project folder with Node.js 22.13 or newer and pnpm 11.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev:mock
+```
+
+Open the local storefront, sign in with the existing Google account flow, and choose **Ask Valeria**. Try “How much is the Arsenal 2025/26 training top?” or “阿森纳 2025/26 训练服多少钱？” Mock mode runs on loopback, labels demo replies, and makes zero DeepSeek API calls. If Firebase reports an unauthorized domain, add `localhost` under **Authentication → Settings → Authorized domains** in your existing Firebase project. [Open the local storefront](http://localhost:3000).
+
+For live replies, set `DEEPSEEK_API_KEY=` in the root `.env` and run `pnpm start`. The default is `deepseek-flash` (DeepSeek-V4.1-Flash-1017). The backend checks the selected model using the configured key before the first completion and refreshes the result periodically. If that model is unavailable, set `DEEPSEEK_MODEL` to a Chat Completions model ID listed for your key, such as `deepseek-v4-pro` if available, then restart. [DeepSeek Models endpoint](https://api-docs.deepseek.com/api/list-models/), [DeepSeek Node.js quickstart](https://api-docs.deepseek.com/#invoke-the-chat-api).
+
+Edit shop rules in `dist/shop-policies.js` and restart the backend. The storefront and assistant share these policy values. The assistant searches the existing product catalogue for each question. Bags, favourites and payment preferences live in the browser and have no account ownership in the app, so they are outside the assistant's data access. Follow-up history is isolated by verified Firebase identity, held in memory, and expires after 20 minutes of inactivity.
+
+Run `pnpm test` to exercise the assistant route with mocked SDK calls and test customer identities. Live mode sends questions, recent turns and relevant public shop facts to DeepSeek. The backend keeps the DeepSeek key in its environment and excludes Firebase ID tokens from DeepSeek requests.
+
+For hosting with the assistant, serve the storefront and `/api/assistant` on the same origin through the Node backend. The static hosting setup alone can serve the catalogue.
 
 ## Catalogue coverage
 
